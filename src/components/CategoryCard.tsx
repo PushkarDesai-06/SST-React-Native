@@ -1,5 +1,6 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
+import FallbackImage from '@/components/FallbackImage';
 import { CampusColors } from '@/constants/theme';
 import type { Category } from '@/data/categories';
 
@@ -15,14 +16,7 @@ export default function CategoryCard({ category, onPress }: CategoryCardProps) {
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
       accessibilityRole="button"
       accessibilityLabel={`Browse ${category.name}`}>
-      <View style={styles.imageFrame}>
-        <Image
-          source={{ uri: category.image }}
-          style={styles.image}
-          resizeMode="cover"
-          accessibilityLabel={`${category.name} category photo`}
-        />
-      </View>
+      <FallbackImage uri={category.image} label={category.name} style={styles.imageFrame} />
       <Text style={styles.name} numberOfLines={2}>
         {category.name}
       </Text>
@@ -47,12 +41,6 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 1,
     borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: CampusColors.mustardSoft,
-  },
-  image: {
-    width: '100%',
-    height: '100%',
   },
   name: {
     fontSize: 13,

@@ -1,5 +1,6 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import FallbackImage from '@/components/FallbackImage';
 import { CampusColors } from '@/constants/theme';
 import type { Product } from '@/data/products';
 
@@ -11,14 +12,7 @@ type ProductCardProps = {
 export default function ProductCard({ product, onAdd }: ProductCardProps) {
   return (
     <View style={styles.card}>
-      <View style={styles.imageFrame}>
-        <Image
-          source={{ uri: product.image }}
-          style={styles.image}
-          resizeMode="cover"
-          accessibilityLabel={`${product.name} photo`}
-        />
-      </View>
+      <FallbackImage uri={product.image} label={product.name} style={styles.imageFrame} />
 
       <Text style={styles.name} numberOfLines={2}>
         {product.name}
@@ -53,12 +47,6 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 1,
     borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: CampusColors.mustardSoft,
-  },
-  image: {
-    width: '100%',
-    height: '100%',
   },
   name: {
     fontSize: 14,

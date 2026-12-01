@@ -1,7 +1,8 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import FallbackImage from '@/components/FallbackImage';
 import ProductCard from '@/components/ProductCard';
 import { CampusColors } from '@/constants/theme';
 import { categories } from '@/data/categories';
@@ -25,145 +26,162 @@ export default function CategoryScreen() {
     }
   };
 
+  if (!category) {
+    return (
+      <SafeAreaView style={styles.notFoundScreen} edges={['left', 'right', 'bottom']}>
+        <Stack.Screen options={{ title: 'Category' }} />
+        <View style={styles.notFoundBadge}>
+          <Text style={styles.notFoundBadgeText}>404</Text>
+        </View>
+        <Text style={styles.notFoundTitle}>Category not found</Text>
+        <Text style={styles.notFoundText}>
+          There is no CampusStore category with the ID &quot;{id ?? 'unknown'}&quot;. It may have
+          been renamed or the link is incorrect.
+        </Text>
+        <Pressable
+          onPress={goBackHome}
+          style={({ pressed }) => [styles.homeButton, pressed && styles.homeButtonPressed]}
+          accessibilityRole="button"
+          accessibilityLabel="Back to Home">
+          <Text style={styles.homeButtonText}>Back to Home</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
+
   return (
-    <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
+    <SafeAreaView style={styles.screen} edges={['left', 'right', 'bottom']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
-      {category ? (
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.hero}>
-            <Image
-              source={{ uri: category.image }}
-              style={styles.heroImage}
-              resizeMode="cover"
-              accessibilityLabel={`${category.name} category photo`}
-            />
+      <FlatList
+        data={categoryProducts}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        columnWrapperStyle={styles.row}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <View style={styles.productCell}>
+            <ProductCard product={item} onAdd={handleAdd} />
           </View>
-
-          <Text style={styles.categoryName}>{category.name}</Text>
-          <Text style={styles.productCount}>
-            {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} available
-          </Text>
-
-          {categoryProducts.length > 0 ? (
-            <View style={styles.productGrid}>
-              {categoryProducts.map((product) => (
-                <View key={product.id} style={styles.productCell}>
-                  <ProductCard product={product} onAdd={handleAdd} />
-                </View>
-              ))}
-            </View>
-          ) : (
-            <View style={styles.placeholderCard}>
-              <Text style={styles.placeholderEmoji}>📦</Text>
-              <Text style={styles.placeholderTitle}>No products yet</Text>
-              <Text style={styles.placeholderText}>
-                {category.name} items are being restocked. Check back soon.
-              </Text>
-            </View>
-          )}
-        </ScrollView>
-      ) : (
-        <View style={styles.notFound}>
-          <Text style={styles.notFoundEmoji}>🧭</Text>
-          <Text style={styles.notFoundTitle}>Category not found</Text>
-          <Text style={styles.notFoundText}>
-            There is no CampusStore category with the ID &quot;{id ?? 'unknown'}&quot;.
-          </Text>
-          <Pressable
-            onPress={goBackHome}
-            style={({ pressed }) => [styles.homeButton, pressed && styles.homeButtonPressed]}
-            accessibilityRole="button"
-            accessibilityLabel="Back to Home">
-            <Text style={styles.homeButtonText}>Back to Home</Text>
-          </Pressable>
-        </View>
-      )}
+        )}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <FallbackImage
+              uri={category.image}
+              label={category.name}
+              style={styles.hero}
+              fallbackTextStyle={styles.heroFallbackText}
+            />
+            <Text style={styles.categoryName}>{category.name}</Text>
+            <Text style={styles.productCount}>
+              {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} available
+            </Text>
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyEmoji}>🛒</Text>
+            <Text style={styles.emptyTitle}>Shelf is empty right now</Text>
+            <Text style={styles.emptyText}>
+              {category.name} is a real CampusStore category, but nothing is stocked in it yet.
+              Check back after the next restock.
+            </Text>
+          </View>
+        }
+      />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
     backgroundColor: CampusColors.paper,
   },
-  content: {
-    padding: 20,
+  listContent: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 32,
+  },
+  row: {
+    marginHorizontal: -6,
+    marginBottom: 12,
+  },
+  productCell: {
+    flex: 1,
+    maxWidth: '50%',
+    paddingHorizontal: 6,
+  },
+  header: {
+    marginBottom: 16,
   },
   hero: {
     width: '100%',
     aspectRatio: 2.2,
     borderRadius: 20,
-    overflow: 'hidden',
-    backgroundColor: CampusColors.mustardSoft,
   },
-  heroImage: {
-    width: '100%',
-    height: '100%',
+  heroFallbackText: {
+    fontSize: 22,
   },
   categoryName: {
     fontSize: 26,
     fontWeight: '800',
     color: CampusColors.ink,
-    marginTop: 18,
+    marginTop: 16,
   },
   productCount: {
     fontSize: 14,
     color: CampusColors.inkMuted,
     marginTop: 4,
   },
-  productGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginHorizontal: -6,
-    marginTop: 16,
-  },
-  productCell: {
-    width: '50%',
-    paddingHorizontal: 6,
-    marginBottom: 12,
-  },
-  placeholderCard: {
+  emptyCard: {
     alignItems: 'center',
-    backgroundColor: CampusColors.card,
-    borderWidth: 1,
-    borderColor: CampusColors.border,
-    borderStyle: 'dashed',
+    backgroundColor: CampusColors.mustardSoft,
     borderRadius: 16,
     padding: 24,
-    marginTop: 24,
   },
-  placeholderEmoji: {
+  emptyEmoji: {
     fontSize: 34,
   },
-  placeholderTitle: {
+  emptyTitle: {
     fontSize: 17,
     fontWeight: '700',
     color: CampusColors.navy,
     marginTop: 8,
   },
-  placeholderText: {
+  emptyText: {
     fontSize: 14,
     lineHeight: 20,
-    color: CampusColors.inkMuted,
+    color: CampusColors.ink,
     textAlign: 'center',
-    marginTop: 4,
+    marginTop: 6,
   },
-  notFound: {
+  notFoundScreen: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 32,
+    backgroundColor: CampusColors.card,
   },
-  notFoundEmoji: {
-    fontSize: 48,
+  notFoundBadge: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: CampusColors.navy,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  notFoundBadgeText: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: CampusColors.mustard,
   },
   notFoundTitle: {
     fontSize: 22,
     fontWeight: '800',
     color: CampusColors.ink,
-    marginTop: 12,
+    marginTop: 18,
   },
   notFoundText: {
     fontSize: 14,
