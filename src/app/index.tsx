@@ -1,9 +1,23 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
 import { BottomTabInset, CampusColors } from '@/constants/theme';
+import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  const clearSearch = () => {
+    setSearchQuery('');
+  };
+
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert(category.name, `${category.name} products are coming soon to CampusStore.`);
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
@@ -33,14 +47,35 @@ export default function HomeScreen() {
             placeholder="Search notebooks, snacks, bottles..."
             placeholderTextColor={CampusColors.inkMuted}
             accessibilityLabel="Search campus essentials"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            autoCorrect={false}
+            returnKeyType="search"
           />
+          {searchQuery.length > 0 && (
+            <Pressable
+              onPress={clearSearch}
+              style={styles.clearButton}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search">
+              <Text style={styles.clearText}>✕</Text>
+            </Pressable>
+          )}
         </View>
+
+        {trimmedQuery.length > 0 && (
+          <Text style={styles.searchPreview} numberOfLines={1}>
+            Searching for: {trimmedQuery}
+          </Text>
+        )}
       </View>
 
       <ScrollView
         style={styles.body}
         contentContainerStyle={styles.bodyContent}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled">
         <View style={styles.noticeCard}>
           <Text style={styles.noticeEmoji}>📝</Text>
           <View style={styles.noticeDetails}>
@@ -56,6 +91,14 @@ export default function HomeScreen() {
           From gel pens before a quiz to late-night noodles after a lab session, CampusStore keeps
           the everyday essentials of hostel life sorted into simple categories.
         </Text>
+
+        <View style={styles.categoryGrid}>
+          {categories.map((category) => (
+            <View key={category.id} style={styles.categoryCell}>
+              <CategoryCard category={category} onPress={handleCategoryPress} />
+            </View>
+          ))}
+        </View>
 
         <View style={styles.timingRow}>
           <View style={styles.timingTile}>
@@ -159,6 +202,26 @@ const styles = StyleSheet.create({
     color: CampusColors.ink,
     paddingVertical: 0,
   },
+  clearButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: CampusColors.paper,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
+  },
+  clearText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: CampusColors.inkMuted,
+  },
+  searchPreview: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: CampusColors.mustard,
+    marginTop: 12,
+  },
 
   body: {
     flex: 1,
@@ -206,10 +269,21 @@ const styles = StyleSheet.create({
     color: CampusColors.inkMuted,
     marginTop: 6,
   },
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -6,
+    marginTop: 16,
+  },
+  categoryCell: {
+    width: '33.333%',
+    paddingHorizontal: 6,
+    marginBottom: 12,
+  },
   timingRow: {
     flexDirection: 'row',
     gap: 12,
-    marginTop: 24,
+    marginTop: 12,
   },
   timingTile: {
     flex: 1,

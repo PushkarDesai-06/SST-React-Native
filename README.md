@@ -29,3 +29,13 @@ Scan the QR code with Expo Go, or press `a` for an Android emulator, `i` for the
 - All styles live in `StyleSheet.create`, every string sits inside `<Text>`, and `SafeAreaView` from `react-native-safe-area-context` protects the notch area.
 - Explore tab rewritten as a campus info screen (how it works and pickup counters).
 - Removed unused starter components and added a `CampusColors` palette in `src/constants/theme.ts`.
+
+### Assignment 2: Interactive home and data-driven categories (tag `assignment-2`)
+
+- Search is now a controlled `TextInput` (`searchQuery` with `useState`, `value` and `onChangeText`).
+- A ✕ clear button appears only while the input is non-empty.
+- When `searchQuery.trim()` is non-empty, the header shows "Searching for: ...". Data is not filtered yet.
+- `src/data/categories.ts` exports the `Category` type `{ id, name, image }` and six campus categories.
+- `src/components/CategoryCard.tsx` is a reusable, accessible `Pressable` card that takes `category` and an `onPress(category)` callback.
+- Home renders `categories.map(...)` with `key={category.id}` into a 3-column grid built with `flexWrap`.
+- Tapping a card shows an `Alert` with that category's name.
