@@ -39,3 +39,14 @@ Scan the QR code with Expo Go, or press `a` for an Android emulator, `i` for the
 - `src/components/CategoryCard.tsx` is a reusable, accessible `Pressable` card that takes `category` and an `onPress(category)` callback.
 - Home renders `categories.map(...)` with `key={category.id}` into a 3-column grid built with `flexWrap`.
 - Tapping a card shows an `Alert` with that category's name.
+
+### Assignment 3: Category navigation (tag `assignment-3`)
+
+- Root `src/app/_layout.tsx` is now a `Stack` with a navy header. The `(tabs)` group hides its header so Home keeps its custom one.
+- `src/app/(tabs)/_layout.tsx` renders the existing native tab navigator (`AppTabs`) with Home and Explore.
+- Home and Explore moved into `src/app/(tabs)/`.
+- New dynamic route `src/app/category/[id].tsx` handles every category, so there is no file per category.
+- Tapping a category calls `router.push({ pathname: '/category/[id]', params: { id: category.id } })`, replacing the A2 alert.
+- The category screen reads the id with `useLocalSearchParams<{ id: string }>()` and looks it up with `categories.find(item => item.id === id)`.
+- The header title uses `category?.name ?? 'Category'`, and the body shows the category name, its ID and a "Products coming next" placeholder.
+- An unknown id such as `/category/999` shows "Category not found" with a Back to Home button instead of crashing.

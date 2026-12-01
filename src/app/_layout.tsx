@@ -1,18 +1,27 @@
-import { DefaultTheme, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { CampusColors } from '@/constants/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
+export default function RootLayout() {
   return (
     <ThemeProvider value={DefaultTheme}>
       <StatusBar style="light" />
       <AnimatedSplashOverlay />
-      <AppTabs />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: CampusColors.navy },
+          headerTintColor: CampusColors.onNavy,
+          headerTitleStyle: { fontWeight: '700' },
+          contentStyle: { backgroundColor: CampusColors.paper },
+        }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="category/[id]" options={{ headerBackTitle: 'Home' }} />
+      </Stack>
     </ThemeProvider>
   );
 }
