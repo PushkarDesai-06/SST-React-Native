@@ -183,6 +183,9 @@ erDiagram
 | `database/schema.sql` | Creates both tables, constraints, the FK index and enables RLS. Run once on a fresh project. |
 | `database/schema-checks.sql` | Controlled tests: structure, constraints, RLS flag, generated ID, and rejected null, negative price, invalid category and blocked category delete. |
 | `database/evidence/a6-schema-checks.md` | Results of every schema check, run on the Supabase project. |
+| `database/seed.sql` | Seeds the 6 campus categories and 16 products. Category IDs are resolved by name, and a rerun inserts nothing. |
+| `database/queries.sql` | Query exercises: list, filter by category, `ILIKE` search, price filter and sort, `JOIN`, count per category with `LEFT JOIN`, and one targeted `UPDATE`. |
+| `database/evidence/a7-seed-and-queries.md` | Seed result and the output of every query. |
 
 RLS is enabled on both tables with no policies yet, so client keys can read nothing until read-only access is added in Assignment 8. No credentials are stored in the repository; `.env` is gitignored.
 
@@ -248,3 +251,13 @@ RLS is enabled on both tables with no policies yet, so client keys can read noth
 - `database/schema-checks.sql` proves the constraints: a generated ID is assigned, and a null image, a negative price, an unknown category and deleting a category that has products are all rejected.
 - Results are recorded in `database/evidence/a6-schema-checks.md`.
 - README documents the one-to-many relationship. The mobile app is unchanged and still uses the local arrays from A5.
+
+### Assignment 7: Seed and query the campus catalogue (tag `assignment-7`)
+
+- `database/seed.sql` migrates the original catalogue into Supabase: 6 categories and 16 products, with 2 to 4 products per populated category, odd counts in Study Gear and Room Essentials (3 each), and Sports & Fitness kept empty on purpose.
+- Products find their category through a `JOIN` on the category name, so no generated ID is assumed (the seeded IDs start at 5 because A6's tests used 1 to 4).
+- The seed is safe to rerun: `ON CONFLICT (name) DO NOTHING` for categories and `WHERE NOT EXISTS` for products. A second run left the counts at 6 and 16.
+- Prices are numeric, quantities are pack sizes, and all images are HTTPS. Exam Clipboard started with a labelled `placehold.co` PNG placeholder.
+- `database/queries.sql` answers every question in the brief, and the targeted `UPDATE ... WHERE ... RETURNING` replaced only Exam Clipboard's placeholder with a real photo.
+- One extra product (Glass Sipper Bottle, Bottles & Mugs) is inserted by hand in Table Editor and is not in the seed, so the two methods never duplicate rows.
+- Results are recorded in `database/evidence/a7-seed-and-queries.md`. The app still runs on the local arrays.
