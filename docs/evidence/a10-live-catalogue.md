@@ -42,8 +42,18 @@ Made in Supabase with SQL while the app was running, then the category was reope
 
 Afterwards the test product was deleted and the price restored to 499. Final counts: Stationery 4, Snacks 4, Study Gear 3, Bottles & Mugs 2, Room Essentials 3, Sports & Fitness 0.
 
-## Not testable on web
+## Phone check in Expo Go (3/3 passed)
 
-`Alert.alert` is a no-op in React Native Web, so the ADD alert ("Cart coming soon" with the product name) has to be checked in Expo Go or an emulator.
+`Alert.alert` is a no-op in React Native Web, so these were checked on an Android phone in Expo Go.
 
-Screenshots: `docs/screenshots/category-snacks.jpg`, `category-odd.jpg`, `category-empty.jpg`, `category-not-found.jpg`, `category-error.jpg`, `category-live-update.jpg`.
+| Check | Result |
+|---|---|
+| Home loads the 6 live categories | PASS |
+| ADD on Choco Chip Cookies shows "Cart coming soon" naming that product | PASS |
+| Bottles & Mugs with the manual Table Editor product: "3 items available", Glass Sipper Bottle at ₹249 and 600 ml, odd third card at normal width | PASS |
+
+![Home on a phone](../screenshots/device-home.jpg)
+![ADD alert on a phone](../screenshots/device-add-alert.jpg)
+![Bottles & Mugs with three products on a phone](../screenshots/device-bottles-odd.jpg)
+
+Screenshots: `docs/screenshots/category-snacks.jpg`, `category-odd.jpg`, `category-empty.jpg`, `category-not-found.jpg`, `category-error.jpg`, `category-live-update.jpg`, `device-home.jpg`, `device-add-alert.jpg`, `device-bottles-odd.jpg`.

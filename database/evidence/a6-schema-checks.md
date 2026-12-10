@@ -70,3 +70,14 @@ With only the publishable key, `GET /rest/v1/category` and `GET /rest/v1/product
 
 - Security: `rls_enabled_no_policy` (INFO) on both tables. This is expected until Assignment 8 adds the SELECT policies.
 - Performance: no findings (the `products.category_id` foreign key is indexed).
+
+## Dashboard screenshots
+
+Taken later from the Supabase dashboard of the same project, so they also show the rows seeded in A7 and the policies added in A8.
+
+- Table Editor on `products`, showing the columns, the foreign key to `category` and the RLS policy badge:
+  ![Table Editor on products](../../docs/screenshots/a6-table-editor-products.png)
+- Database, Policies: both tables have RLS enabled (the toggle offers "Disable RLS"):
+  ![RLS enabled on both tables](../../docs/screenshots/a6-rls-policies.png)
+- SQL Editor running check 6: the negative price insert fails with `23514 ... violates check constraint "products_price_check"`, and the whole statement rolls back, so the test category is not kept either:
+  ![Negative price rejected](../../docs/screenshots/a6-negative-price-rejected.png)

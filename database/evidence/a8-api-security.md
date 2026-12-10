@@ -56,6 +56,25 @@ Base URL `https://<project-ref>.supabase.co/rest/v1`, header `apikey: <publishab
 
 Afterwards, in the SQL Editor (Q5): Wireless Mouse (id 13) still has price `549.00`, no "Hacked Pen" row exists, and Sports & Fitness (id 10) still exists. Nothing changed.
 
+## Postman collection run
+
+The collection was imported into Postman (desktop 12.40.2) together with a `CampusStore` environment that holds the project URL and the publishable key as a masked secret, then run with the Collection Runner.
+
+| # | Request | HTTP | Tests |
+|---|---|---|---|
+| 1 | GET all categories | 200 | 3/3 passed |
+| 2 | GET all products | 200 | 3/3 passed |
+| 3 | GET products of one category (`category_id=eq.6`) | 200 | 3/3 passed |
+| 4 | GET products under 100, cheapest first | 200 | 3/3 passed |
+| 5 | GET search by name (`ilike.*note*`) | 200 | 2/2 passed |
+| 6 | PATCH no-op price with guest key | 401 | 2/2 passed (denied, code `42501`) |
+| 7 | GET product after PATCH | 200 | 3/3 passed (price still 549) |
+
+19 of 19 tests passed.
+
+![Postman run, read requests](../../docs/screenshots/a8-postman-run-reads.png)
+![Postman run, PATCH denied and price unchanged](../../docs/screenshots/a8-postman-run-write-denied.png)
+
 ## Availability policy test (Q6)
 
 | Step | Result |

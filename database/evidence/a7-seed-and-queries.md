@@ -118,3 +118,10 @@ Study Gear and Room Essentials have an odd count (3) for the A10 grid test. Spor
 ## Manual Table Editor insertion
 
 One product is added by hand, not by SQL, and shown in the A7 screenshots: Table Editor, `products`, Insert row, with `name` Glass Sipper Bottle, `quantity` 600 ml, `price` 249, an HTTPS image URL, and `category_id` picked through the foreign key picker (Bottles & Mugs). `id`, `stock`, `is_available` and `created_at` are left to their defaults. This row is intentionally not part of `seed.sql`, so the batch seed never duplicates it.
+
+## Dashboard screenshots
+
+- The manually inserted row (id 21) opened in the Table Editor: Glass Sipper Bottle, `category_id` 8 with its foreign key to `public.category.id`, 600 ml, 249.00 and the image URL:
+  ![Manual Table Editor row](../../docs/screenshots/a7-manual-row-glass-sipper.png)
+- Q6 in the SQL Editor, counting products per category with a LEFT JOIN (Sports & Fitness stays at 0):
+  ![Q6 count per category](../../docs/screenshots/a7-q6-count-per-category.png)
