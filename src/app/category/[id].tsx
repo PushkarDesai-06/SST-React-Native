@@ -1,18 +1,94 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FallbackImage from '@/components/FallbackImage';
 import ProductCard from '@/components/ProductCard';
+import StatusCard from '@/components/StatusCard';
 import { CampusColors } from '@/constants/theme';
-import { categories } from '@/data/categories';
-import { products, type Product } from '@/data/products';
+import { toCategory, type Category, type CategoryRow } from '@/types/category';
+import { toProduct, type Product, type ProductRow } from '@/types/product';
+import { describeRequestError, supabase, supabaseConfigError } from '../../../utils/supabase';
+
+type GridCell = {
+  key: string;
+  product: Product | null;
+};
+
+const isDatabaseId = (value: string | undefined): value is string => !!value && /^\d+$/.test(value);
 
 export default function CategoryScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const category = categories.find((item) => item.id === id);
-  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  const [category, setCategory] = useState<Category | undefined>();
+  const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [reloadCount, setReloadCount] = useState(0);
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function loadCategory() {
+      setIsLoading(true);
+      setErrorMessage('');
+      setCategory(undefined);
+      setCategoryProducts([]);
+
+      if (!supabase) {
+        setErrorMessage(supabaseConfigError ?? 'Supabase is not configured.');
+        setIsLoading(false);
+        return;
+      }
+
+      if (!isDatabaseId(id)) {
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const [categoryResult, productResult] = await Promise.all([
+          supabase.from('category').select('id, name, image').eq('id', id).maybeSingle(),
+          supabase
+            .from('products')
+            .select('id, name, image, category_id, quantity, price')
+            .eq('category_id', id)
+            .order('id', { ascending: true }),
+        ]);
+
+        if (!isActive) return;
+
+        if (categoryResult.error) {
+          setErrorMessage(describeRequestError(categoryResult.error.message));
+        } else if (productResult.error) {
+          setErrorMessage(describeRequestError(productResult.error.message));
+        } else {
+          const categoryRow = categoryResult.data as CategoryRow | null;
+          setCategory(categoryRow ? toCategory(categoryRow) : undefined);
+          setCategoryProducts((productResult.data ?? []).map((row: ProductRow) => toProduct(row)));
+        }
+      } catch (caught) {
+        if (!isActive) return;
+        setErrorMessage(
+          describeRequestError(caught instanceof Error ? caught.message : 'Network request failed'),
+        );
+      }
+
+      setIsLoading(false);
+    }
+
+    void loadCategory();
+
+    return () => {
+      isActive = false;
+    };
+  }, [id, reloadCount]);
+
+  const reloadCategory = () => {
+    setReloadCount((count) => count + 1);
+  };
 
   const handleAdd = (product: Product) => {
     Alert.alert('Cart coming soon', `${product.name} can't be added just yet. The CampusStore cart is coming soon!`);
@@ -26,6 +102,34 @@ export default function CategoryScreen() {
     }
   };
 
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.statusScreen} edges={['left', 'right', 'bottom']}>
+        <Stack.Screen options={{ title: 'Loading...' }} />
+        <StatusCard
+          isLoading
+          title="Loading products..."
+          message="Fetching this shelf from the campus catalogue."
+        />
+      </SafeAreaView>
+    );
+  }
+
+  if (errorMessage) {
+    return (
+      <SafeAreaView style={styles.statusScreen} edges={['left', 'right', 'bottom']}>
+        <Stack.Screen options={{ title: 'Category' }} />
+        <StatusCard
+          emoji="⚠️"
+          title="Couldn't load this category"
+          message={errorMessage}
+          actionLabel={supabase ? 'Try again' : undefined}
+          onAction={reloadCategory}
+        />
+      </SafeAreaView>
+    );
+  }
+
   if (!category) {
     return (
       <SafeAreaView style={styles.notFoundScreen} edges={['left', 'right', 'bottom']}>
@@ -36,7 +140,7 @@ export default function CategoryScreen() {
         <Text style={styles.notFoundTitle}>Category not found</Text>
         <Text style={styles.notFoundText}>
           There is no CampusStore category with the ID &quot;{id ?? 'unknown'}&quot;. It may have
-          been renamed or the link is incorrect.
+          been removed or the link is incorrect.
         </Text>
         <Pressable
           onPress={goBackHome}
@@ -49,20 +153,29 @@ export default function CategoryScreen() {
     );
   }
 
+  // The spacer cell only fills the last row of an odd-sized grid. It is never a product.
+  const gridCells: GridCell[] = categoryProducts.map((product) => ({
+    key: `product-${product.id}`,
+    product,
+  }));
+  if (gridCells.length % 2 !== 0) {
+    gridCells.push({ key: 'layout-spacer', product: null });
+  }
+
   return (
     <SafeAreaView style={styles.screen} edges={['left', 'right', 'bottom']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       <FlatList
-        data={categoryProducts}
-        keyExtractor={(item) => item.id}
+        data={gridCells}
+        keyExtractor={(item) => item.key}
         numColumns={2}
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <View style={styles.productCell}>
-            <ProductCard product={item} onAdd={handleAdd} />
+            {item.product && <ProductCard product={item.product} onAdd={handleAdd} />}
           </View>
         )}
         ListHeaderComponent={
@@ -110,8 +223,14 @@ const styles = StyleSheet.create({
   },
   productCell: {
     flex: 1,
-    maxWidth: '50%',
+    minWidth: 0,
     paddingHorizontal: 6,
+  },
+  statusScreen: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 24,
+    backgroundColor: CampusColors.paper,
   },
   header: {
     marginBottom: 16,
