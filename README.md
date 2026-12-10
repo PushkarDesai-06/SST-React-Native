@@ -143,6 +143,49 @@ Scenarios 1 to 9 and 11 to 15 were also run automatically in a headless browser 
 - **Dynamic route:** `category/[id].tsx` matches `/category/<anything>`. `useLocalSearchParams<{ id: string }>()` reads the segment, `find` returns one category or `undefined`, and `filter` returns every matching product.
 - **FlatList:** `renderItem` receives `{ item }`, `keyExtractor` returns the stable `item.id`, `numColumns={2}` builds the grid, and `columnWrapperStyle` spaces each row.
 
+## Database (Supabase / PostgreSQL)
+
+From Week 3 the catalogue moves to a Supabase project. The app still reads the local arrays until Assignment 9.
+
+```mermaid
+erDiagram
+    CATEGORY ||--o{ PRODUCTS : contains
+    CATEGORY {
+        bigint id PK "generated identity"
+        text name "NOT NULL, UNIQUE"
+        text image "NOT NULL"
+        timestamptz created_at "default now()"
+    }
+    PRODUCTS {
+        bigint id PK "generated identity"
+        bigint category_id FK "NOT NULL, references category.id"
+        text name "NOT NULL"
+        text quantity "pack size, NOT NULL"
+        numeric price "numeric(10,2), CHECK >= 0"
+        text image "NOT NULL"
+        integer stock "default 0, CHECK >= 0"
+        boolean is_available "default true"
+        timestamptz created_at "default now()"
+    }
+```
+
+**One-to-many relationship:** one category has many products, and every product belongs to exactly one category. `products.category_id` is a foreign key to `category.id`, so:
+
+- a product cannot point at a category that does not exist (no orphaned products),
+- `ON DELETE RESTRICT` blocks deleting a category that still has products,
+- `ON UPDATE CASCADE` keeps product references correct if a category id ever changes,
+- `products_category_id_idx` indexes the foreign key, because the app always asks for "products where category_id = X".
+
+`quantity` is the pack size ("200 pages", "750 ml"), while `stock` is how many packs the store holds. `price` is numeric so it can be sorted and compared; the `₹` is added in the UI.
+
+| File | Purpose |
+|---|---|
+| `database/schema.sql` | Creates both tables, constraints, the FK index and enables RLS. Run once on a fresh project. |
+| `database/schema-checks.sql` | Controlled tests: structure, constraints, RLS flag, generated ID, and rejected null, negative price, invalid category and blocked category delete. |
+| `database/evidence/a6-schema-checks.md` | Results of every schema check, run on the Supabase project. |
+
+RLS is enabled on both tables with no policies yet, so client keys can read nothing until read-only access is added in Assignment 8. No credentials are stored in the repository; `.env` is gitignored.
+
 ## Milestone log
 
 ### Assignment 1: Static home shell (tag `assignment-1`)
@@ -196,3 +239,12 @@ Scenarios 1 to 9 and 11 to 15 were also run automatically in a headless browser 
 - Polish: the new `FallbackImage` component shows a labelled 🖼️ placeholder when an image URL fails. CategoryCard, ProductCard and the category banner all use it.
 - Added ESLint through `npx expo lint`. TypeScript and lint both pass.
 - README now documents the navigation flow, folder tree, TypeScript models, test scenarios and screenshots.
+
+### Assignment 6: CampusStore database (tag `assignment-6`)
+
+- Created a dedicated Supabase project for CampusStore with the Data API enabled, automatic table exposure off and automatic RLS on.
+- `database/schema.sql` creates `public.category` and `public.products` with generated `bigint` identity keys, a unique non-null category name, a numeric non-negative price, optional `stock` (non-negative, default 0) and `is_available` (default true), and a required `category_id` foreign key with `ON DELETE RESTRICT`.
+- Indexed `products.category_id` and enabled RLS on both tables. No write policies exist.
+- `database/schema-checks.sql` proves the constraints: a generated ID is assigned, and a null image, a negative price, an unknown category and deleting a category that has products are all rejected.
+- Results are recorded in `database/evidence/a6-schema-checks.md`.
+- README documents the one-to-many relationship. The mobile app is unchanged and still uses the local arrays from A5.
