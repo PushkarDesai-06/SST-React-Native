@@ -1,0 +1,386 @@
+{
+  "info": {
+    "name": "CampusStore Data API",
+    "description": "Assignment 8. Uses only the publishable key in the apikey header. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in a Postman environment; never use a secret or service_role key here.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "CATEGORY_ID",
+      "value": "6",
+      "description": "Actual id of Snacks in this project"
+    },
+    {
+      "key": "PRODUCT_ID",
+      "value": "13",
+      "description": "Actual id of Wireless Mouse in this project"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET all categories",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Body is a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test('Six campus categories', () => pm.expect(pm.response.json().length).to.eql(6));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/category?select=*&order=id.asc",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "category"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "*"
+            },
+            {
+              "key": "order",
+              "value": "id.asc"
+            }
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "2. GET all products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Body is a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test('Every product has a numeric price', () => pm.response.json().forEach(p => pm.expect(Number(p.price)).to.be.at.least(0)));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=*&order=id.asc",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "*"
+            },
+            {
+              "key": "order",
+              "value": "id.asc"
+            }
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "3. GET products of one category",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Body is a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test('Only that category', () => pm.response.json().forEach(p => pm.expect(String(p.category_id)).to.eql(pm.collectionVariables.get('CATEGORY_ID'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=*&category_id=eq.{{CATEGORY_ID}}",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "*"
+            },
+            {
+              "key": "category_id",
+              "value": "eq.{{CATEGORY_ID}}"
+            }
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "4. GET products under 100, cheapest first",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Body is a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test('All under 100 and sorted', () => { const prices = pm.response.json().map(p => Number(p.price)); prices.forEach(x => pm.expect(x).to.be.below(100)); pm.expect(prices).to.eql([...prices].sort((a, b) => a - b)); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=name,price&price=lt.100&order=price.asc",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "name,price"
+            },
+            {
+              "key": "price",
+              "value": "lt.100"
+            },
+            {
+              "key": "order",
+              "value": "price.asc"
+            }
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "5. GET search by name",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Body is a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=name,price&name=ilike.*note*",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "name,price"
+            },
+            {
+              "key": "name",
+              "value": "ilike.*note*"
+            }
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "6. PATCH no-op price with guest key (must be denied)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Write is denied (401 or 403)', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));",
+              "pm.test('Postgres permission error 42501', () => pm.expect(pm.response.json().code).to.eql('42501'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Prefer",
+            "value": "return=representation"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?id=eq.{{PRODUCT_ID}}",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "eq.{{PRODUCT_ID}}"
+            }
+          ]
+        },
+        "description": "Sends the current price back unchanged. Even this no-op must be refused for the anon role.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"price\": 549}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. GET product after PATCH (price unchanged)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Body is a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test('Price still 549', () => pm.expect(Number(pm.response.json()[0].price)).to.eql(549));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,price&id=eq.{{PRODUCT_ID}}",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "id,name,price"
+            },
+            {
+              "key": "id",
+              "value": "eq.{{PRODUCT_ID}}"
+            }
+          ]
+        },
+        "description": ""
+      }
+    }
+  ]
+}

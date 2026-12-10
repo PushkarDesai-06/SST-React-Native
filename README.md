@@ -186,8 +186,21 @@ erDiagram
 | `database/seed.sql` | Seeds the 6 campus categories and 16 products. Category IDs are resolved by name, and a rerun inserts nothing. |
 | `database/queries.sql` | Query exercises: list, filter by category, `ILIKE` search, price filter and sort, `JOIN`, count per category with `LEFT JOIN`, and one targeted `UPDATE`. |
 | `database/evidence/a7-seed-and-queries.md` | Seed result and the output of every query. |
+| `database/permissions.sql` | Read-only API: revokes every client privilege, grants `SELECT` only, and adds the two `SELECT` policies. |
+| `database/permissions-checks.sql` | Verifies policies, RLS and the real privileges of `anon` and `authenticated`, plus the availability test. |
+| `database/evidence/a8-api-security.md` | Grants before and after, public GET results, denied writes and the availability test. |
+| `postman/CampusStore.postman_collection.json` | The API tests (4 reads, a search, the denied no-op PATCH and an unchanged-price check), each with Postman test assertions. |
+| `postman/CampusStore.postman_environment.example.json` | Postman environment with empty `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. |
 
-RLS is enabled on both tables with no policies yet, so client keys can read nothing until read-only access is added in Assignment 8. No credentials are stored in the repository; `.env` is gitignored.
+### Security model
+
+| Layer | Setting | Effect |
+|---|---|---|
+| Table exposure | Data API on, `public` schema, both tables exposed | `/rest/v1/category` and `/rest/v1/products` exist |
+| Operation privileges | `anon` and `authenticated`: `SELECT` only | Any insert, update or delete from a client fails with `42501 permission denied` |
+| Row policies (RLS) | Categories: all rows. Products: `is_available = true` | Hidden products disappear from the API without any app change |
+
+The app and Postman use only the **publishable key**, which makes requests run as `anon`. It is safe to ship because the grants and policies above limit `anon` to reading the public catalogue. The secret/service_role key and the database password are never used in the client, Postman or this repository; `.env` is gitignored.
 
 ## Milestone log
 
@@ -261,3 +274,13 @@ RLS is enabled on both tables with no policies yet, so client keys can read noth
 - `database/queries.sql` answers every question in the brief, and the targeted `UPDATE ... WHERE ... RETURNING` replaced only Exam Clipboard's placeholder with a real photo.
 - One extra product (Glass Sipper Bottle, Bottles & Mugs) is inserted by hand in Table Editor and is not in the seed, so the two methods never duplicate rows.
 - Results are recorded in `database/evidence/a7-seed-and-queries.md`. The app still runs on the local arrays.
+
+### Assignment 8: Secure and test the Data API (tag `assignment-8`)
+
+- Found that Supabase's default grants gave `anon` and `authenticated` every privilege (including `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`) on both tables, with RLS as the only barrier.
+- `database/permissions.sql` revokes all of it, grants `SELECT` only, keeps RLS on and adds two `SELECT` policies: every category, and only products with `is_available = true`. No write policies exist.
+- `database/permissions-checks.sql` confirms with `has_table_privilege` that both client roles can read and cannot insert, update, delete or truncate.
+- `postman/` holds the collection (publishable key in the `apikey` header, no Bearer token) and an empty environment template.
+- Public GETs return all categories, all products, one category's products and products under ₹100 sorted by price. A no-op `PATCH` of a price, a `POST` and a `DELETE` with the guest key all return `401` with `42501 permission denied`, and the data is unchanged.
+- Hiding Assorted Chocolate Box with `is_available = false` removed it from the public GET; restoring it brought it back.
+- README explains table exposure vs operation privileges vs row policies. Evidence is in `database/evidence/a8-api-security.md`. No mobile SDK yet.
