@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import FallbackImage from '@/components/FallbackImage';
 import { CampusColors } from '@/constants/theme';
-import type { Category } from '@/data/categories';
+import type { Category } from '@/types/category';
 
 type CategoryCardProps = {
   category: Category;

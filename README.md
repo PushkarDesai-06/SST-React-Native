@@ -12,7 +12,8 @@ CampusStore is a mobile app for browsing campus essentials: stationery, snacks, 
 
 ```bash
 npm install
-npx expo start
+cp .env.example .env   # then fill in your Supabase project URL and publishable key
+npx expo start -c
 ```
 
 Scan the QR code with Expo Go, or press `a` for an Android emulator, `i` for the iOS simulator, or `w` for web.
@@ -284,3 +285,14 @@ The app and Postman use only the **publishable key**, which makes requests run a
 - Public GETs return all categories, all products, one category's products and products under ₹100 sorted by price. A no-op `PATCH` of a price, a `POST` and a `DELETE` with the guest key all return `401` with `42501 permission denied`, and the data is unchanged.
 - Hiding Assorted Chocolate Box with `is_available = false` removed it from the public GET; restoring it brought it back.
 - README explains table exposure vs operation privileges vs row policies. Evidence is in `database/evidence/a8-api-security.md`. No mobile SDK yet.
+
+### Assignment 9: Expo SDK and live Home categories (tag `assignment-9`)
+
+- Installed `@supabase/supabase-js` with `npx expo install`. `utils/supabase.ts` creates the client from `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (publishable key only), with session storage turned off because the app has no login.
+- If either variable is missing the client is `null` and `supabaseConfigError` explains how to fix `.env`, so Home shows a readable message instead of crashing. `.env.example` has blank placeholders and `.env` is gitignored.
+- `Category` moved to `src/types/category.ts`. `toCategory` turns the numeric database id into a string so it can be used as the `[id]` route param.
+- Home fetches categories once per mount in `useEffect` with explicit columns (`id, name, image`). An `isActive` flag set to `false` in the cleanup stops a late response from updating an unmounted screen.
+- Home shows distinct loading, request error (with Try again) and empty catalogue states through the new reusable `StatusCard`, and pull-to-refresh reloads the list. There is no silent fallback to local data.
+- Search preview, the ✕ button, tabs, the `CategoryCard` grid and navigation are unchanged.
+- **Known limitation (temporary):** the category screen still uses the A5 local arrays, with their ids changed to the seeded database ids (5 to 10) so navigation from live categories keeps working. A10 replaces them with Supabase queries.
+- Evidence: `docs/evidence/a9-live-categories.md` and the `docs/screenshots/a9-*.jpg` screenshots.

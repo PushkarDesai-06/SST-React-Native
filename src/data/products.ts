@@ -7,10 +7,11 @@ export type Product = {
   image: string;
 };
 
+// Temporary A9 copy for the category screen. categoryId values match the seeded Supabase category IDs.
 export const products: Product[] = [
   {
     id: 'p1',
-    categoryId: 'stationery',
+    categoryId: '5',
     name: 'A5 Spiral Notebook',
     price: 60,
     quantity: '200 pages',
@@ -19,7 +20,7 @@ export const products: Product[] = [
   },
   {
     id: 'p2',
-    categoryId: 'stationery',
+    categoryId: '5',
     name: 'Ruled Study Notepad',
     price: 45,
     quantity: '100 sheets',
@@ -28,7 +29,7 @@ export const products: Product[] = [
   },
   {
     id: 'p3',
-    categoryId: 'stationery',
+    categoryId: '5',
     name: 'Sticky Notes Pad',
     price: 35,
     quantity: '100 sheets',
@@ -37,7 +38,7 @@ export const products: Product[] = [
   },
   {
     id: 'p4',
-    categoryId: 'stationery',
+    categoryId: '5',
     name: 'Black Gel Pen',
     price: 25,
     quantity: '1 pen',
@@ -46,7 +47,7 @@ export const products: Product[] = [
   },
   {
     id: 'p5',
-    categoryId: 'snacks',
+    categoryId: '6',
     name: 'Choco Chip Cookies',
     price: 50,
     quantity: '150 g',
@@ -55,7 +56,7 @@ export const products: Product[] = [
   },
   {
     id: 'p6',
-    categoryId: 'snacks',
+    categoryId: '6',
     name: 'Instant Masala Noodles',
     price: 30,
     quantity: '70 g',
@@ -64,7 +65,7 @@ export const products: Product[] = [
   },
   {
     id: 'p7',
-    categoryId: 'snacks',
+    categoryId: '6',
     name: 'Salted Potato Chips',
     price: 20,
     quantity: '52 g',
@@ -73,7 +74,7 @@ export const products: Product[] = [
   },
   {
     id: 'p8',
-    categoryId: 'snacks',
+    categoryId: '6',
     name: 'Assorted Chocolate Box',
     price: 199,
     quantity: '12 pieces',
@@ -82,7 +83,7 @@ export const products: Product[] = [
   },
   {
     id: 'p9',
-    categoryId: 'study-gear',
+    categoryId: '7',
     name: 'Over-Ear Headphones',
     price: 1299,
     quantity: '1 unit',
@@ -91,7 +92,7 @@ export const products: Product[] = [
   },
   {
     id: 'p10',
-    categoryId: 'study-gear',
+    categoryId: '7',
     name: 'Wireless Mouse',
     price: 549,
     quantity: '1 unit',
@@ -100,7 +101,7 @@ export const products: Product[] = [
   },
   {
     id: 'p11',
-    categoryId: 'study-gear',
+    categoryId: '7',
     name: 'Exam Clipboard',
     price: 120,
     quantity: 'A4 size',
@@ -109,7 +110,7 @@ export const products: Product[] = [
   },
   {
     id: 'p12',
-    categoryId: 'bottles',
+    categoryId: '8',
     name: 'Insulated Steel Bottle',
     price: 499,
     quantity: '750 ml',
@@ -118,7 +119,7 @@ export const products: Product[] = [
   },
   {
     id: 'p13',
-    categoryId: 'bottles',
+    categoryId: '8',
     name: 'Ceramic Coffee Mug',
     price: 199,
     quantity: '350 ml',
@@ -127,7 +128,7 @@ export const products: Product[] = [
   },
   {
     id: 'p14',
-    categoryId: 'room-essentials',
+    categoryId: '9',
     name: 'Bedside Reading Lamp',
     price: 799,
     quantity: '1 unit',
@@ -136,7 +137,7 @@ export const products: Product[] = [
   },
   {
     id: 'p15',
-    categoryId: 'room-essentials',
+    categoryId: '9',
     name: 'Jute Laundry Tote',
     price: 249,
     quantity: '1 bag',
@@ -145,7 +146,7 @@ export const products: Product[] = [
   },
   {
     id: 'p16',
-    categoryId: 'room-essentials',
+    categoryId: '9',
     name: 'Cushion Cover Set',
     price: 349,
     quantity: 'Set of 2',

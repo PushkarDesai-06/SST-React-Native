@@ -1,16 +1,79 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
+import StatusCard from '@/components/StatusCard';
 import { BottomTabInset, CampusColors } from '@/constants/theme';
-import { categories, type Category } from '@/data/categories';
+import { toCategory, type Category, type CategoryRow } from '@/types/category';
+import { describeRequestError, supabase, supabaseConfigError } from '../../../utils/supabase';
 
 export default function HomeScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
+
+  const [categoryList, setCategoryList] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [reloadCount, setReloadCount] = useState(0);
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function loadCategories() {
+      setIsLoading(true);
+      setErrorMessage('');
+
+      if (!supabase) {
+        setErrorMessage(supabaseConfigError ?? 'Supabase is not configured.');
+        setCategoryList([]);
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from('category')
+          .select('id, name, image')
+          .order('id', { ascending: true });
+
+        if (!isActive) return;
+
+        if (error) {
+          setErrorMessage(describeRequestError(error.message));
+          setCategoryList([]);
+        } else {
+          setCategoryList((data ?? []).map((row: CategoryRow) => toCategory(row)));
+        }
+      } catch (caught) {
+        if (!isActive) return;
+        setErrorMessage(describeRequestError(caught instanceof Error ? caught.message : 'Network request failed'));
+        setCategoryList([]);
+      }
+
+      setIsLoading(false);
+    }
+
+    void loadCategories();
+
+    return () => {
+      isActive = false;
+    };
+  }, [reloadCount]);
+
+  const reloadCategories = () => {
+    setReloadCount((count) => count + 1);
+  };
 
   const clearSearch = () => {
     setSearchQuery('');
@@ -80,7 +143,14 @@ export default function HomeScreen() {
         style={styles.body}
         contentContainerStyle={styles.bodyContent}
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={isLoading && categoryList.length > 0}
+            onRefresh={reloadCategories}
+            tintColor={CampusColors.navy}
+          />
+        }>
         <View style={styles.noticeCard}>
           <Text style={styles.noticeEmoji}>📝</Text>
           <View style={styles.noticeDetails}>
@@ -97,13 +167,43 @@ export default function HomeScreen() {
           the everyday essentials of hostel life sorted into simple categories.
         </Text>
 
-        <View style={styles.categoryGrid}>
-          {categories.map((category) => (
-            <View key={category.id} style={styles.categoryCell}>
-              <CategoryCard category={category} onPress={handleCategoryPress} />
-            </View>
-          ))}
-        </View>
+        {isLoading && categoryList.length === 0 ? (
+          <View style={styles.statusArea}>
+            <StatusCard
+              isLoading
+              title="Loading categories..."
+              message="Fetching the latest campus catalogue."
+            />
+          </View>
+        ) : errorMessage ? (
+          <View style={styles.statusArea}>
+            <StatusCard
+              emoji="⚠️"
+              title="Couldn't load categories"
+              message={errorMessage}
+              actionLabel={supabase ? 'Try again' : undefined}
+              onAction={reloadCategories}
+            />
+          </View>
+        ) : categoryList.length === 0 ? (
+          <View style={styles.statusArea}>
+            <StatusCard
+              emoji="🗂️"
+              title="No categories yet"
+              message="The campus catalogue is empty right now. Check back after the store adds categories."
+              actionLabel="Refresh"
+              onAction={reloadCategories}
+            />
+          </View>
+        ) : (
+          <View style={styles.categoryGrid}>
+            {categoryList.map((category) => (
+              <View key={category.id} style={styles.categoryCell}>
+                <CategoryCard category={category} onPress={handleCategoryPress} />
+              </View>
+            ))}
+          </View>
+        )}
 
         <View style={styles.timingRow}>
           <View style={styles.timingTile}>
@@ -273,6 +373,10 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     color: CampusColors.inkMuted,
     marginTop: 6,
+  },
+  statusArea: {
+    marginTop: 16,
+    marginBottom: 12,
   },
   categoryGrid: {
     flexDirection: 'row',
